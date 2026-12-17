@@ -1,0 +1,12 @@
+{
+  "name": "org.kerygma.unity",
+  "version": "0.1.0",
+  "displayName": "KerUnity",
+  "description": "Kerygma host for Unity: a game declares a public surface of state and event channels, publishes values each tick, and answers requests from same-machine tools. Local sockets only, public data only.",
+  "unity": "6000.0",
+  "keywords": ["kerygma", "ipc", "telemetry", "overlay"],
+  "author": { "name": "Kerygma project" },
+  "samples": [
+    { "displayName": "Minimal host", "description": "One component that publishes a counter and an event.", "path": "Samples~/Minimal" }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+    "name": "Kerygma.Unity.Editor",
+    "rootNamespace": "Kerygma.Editor",
+    "references": ["Kerygma.Unity"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": false
+}
