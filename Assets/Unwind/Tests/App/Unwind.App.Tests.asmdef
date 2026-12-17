@@ -1,0 +1,26 @@
+{
+    "name": "Unwind.App.Tests",
+    "rootNamespace": "Unwind.App.Tests",
+    "references": [
+        "Unwind.App",
+        "Unwind.Sim",
+        "Unwind.Data",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
+        "Unity.Entities",
+        "Unity.Mathematics",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}
