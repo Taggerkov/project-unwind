@@ -1,0 +1,14 @@
+{
+    "name": "Unwind.Telemetry",
+    "rootNamespace": "Unwind.Telemetry",
+    "references": [
+        "Unwind.Sim",
+        "Kerygma.Unity",
+        "Unity.Entities",
+        "Unity.Burst",
+        "Unity.Collections",
+        "Unity.Mathematics"
+    ],
+    "allowUnsafeCode": true,
+    "autoReferenced": false
+}

@@ -89,9 +89,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 886121915681171879}
-  - component: {fileID: 8187345125659484954}
   - component: {fileID: 93908051476439359}
-  - component: {fileID: -1854855970971519765}
   m_Layer: 0
   m_Name: GlobalSystems
   m_TagString: Untagged
@@ -118,18 +116,6 @@ Transform:
   - {fileID: 644930278293560754}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8187345125659484954
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2550486177320458667}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2688f5d56a6a4664fb12ac56d4193304, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FixedLogic.TickManager
 --- !u!114 &93908051476439359
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -187,18 +173,6 @@ MonoBehaviour:
     y: 0
     width: 1
     height: 1
---- !u!114 &-1854855970971519765
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2550486177320458667}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dbd80c9a62d41084aad50ae44255beb9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KinematicCharacterController.KinematicCharacterSystem
 --- !u!1 &4076916935779142192
 GameObject:
   m_ObjectHideFlags: 0

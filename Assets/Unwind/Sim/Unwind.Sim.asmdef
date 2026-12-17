@@ -1,0 +1,13 @@
+{
+    "name": "Unwind.Sim",
+    "rootNamespace": "Unwind.Sim",
+    "references": [
+        "Unity.Entities",
+        "Unity.Burst",
+        "Unity.Collections",
+        "Unity.Mathematics"
+    ],
+    "allowUnsafeCode": true,
+    "autoReferenced": false,
+    "noEngineReferences": false
+}

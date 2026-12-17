@@ -1,10 +1,12 @@
 # Project Unwind
 
-A 2.5D, one-versus-one fighting game built in Unity 6 (URP) for the GMD course. Two combatants fight on a 2D plane
+A 2.5D, one-versus-one fighting game built in Unity 7 (URP) for the GMD course. Two combatants fight on a 2D plane
 rendered with 3D assets and lighting, in a Medieval European grimdark setting. Design and combat feel take Arc System
 Works (Guilty Gear, BlazBlue) as their reference point, prioritising mechanical depth over newcomer approachability.
 
-All game logic is pure C# running on a fixed 60 Hz tick system; Unity handles rendering, physics, and the editor.
+The match is a deterministic simulation on a fixed 60 Hz tick, written as data and pure functions on Unity Entities
+and compiled with Burst. It runs in its own world, apart from rendering, input devices, audio and menus, which only
+read its state. `Assets/Unwind/SPEC.md` describes the rules and the step order.
 
 ## Links
 
@@ -37,10 +39,20 @@ notation in character space (6 is always toward the opponent).
 
 ## Building
 
-Open the project in Unity 6.3 (URP). There is no CLI build; use the Unity Editor. After cloning, run
+Open the project in Unity 7 (7000.0.0b1, URP). Desktop players use the CoreCLR scripting backend. There is no CLI
+build; use the Unity Editor. The simulation's tests are in `Assets/Unwind/Tests/` (Test Runner, EditMode). After cloning, run
 `configure-unity-git.sh` once to set up the git hooks.
 
 Use the Game.unity scene to play the game.
+
+## Telemetry
+
+On desktop builds the game shares its public match state with tools on the same machine through
+[Kerygma](https://gitlab.com/taggerkov/kerygma): the game state, the round, timer and stage, and for each fighter
+the name, health, round wins, position, posture, running move and stun, with an event for every hit, round end and
+match end. A stream overlay or an inspector reads it from the endpoint `io.github.taggerkov.project-unwind`
+without touching the game's memory. Nothing can be written back, and the Web build does not share. The
+channels are declared in `Assets/Unwind/Telemetry/MatchSurface.cs`.
 
 ## Third-Party Code
 
@@ -48,19 +60,17 @@ Pulled via the Unity Package Manager (see `Packages/manifest.json` for exact ver
 
 - [Reflex](https://github.com/gustavopsantos/reflex): dependency injection
 - [UniTask](https://github.com/Cysharp/UniTask): allocation-free async/await for Unity
-- [R3](https://github.com/Cysharp/R3): reactive extensions
 - [Eflatun.SceneReference](https://github.com/starikcetin/Eflatun.SceneReference): type-safe scene references
-- [NuGetForUnity](https://github.com/GlitchEnzo/NuGetForUnity): NuGet package support
+
+Embedded under `Packages/`:
+
+- [KerUnity](https://gitlab.com/taggerkov/kerygma) (`org.kerygma.unity`): the Kerygma host for Unity, with its native
+  library for Linux, Windows and macOS
 
 Imported directly under `Assets/Plugins/`:
 
-- [KinematicCharacterController](https://assetstore.unity.com/packages/tools/physics/kinematic-character-controller-99131) (
-  Philippe St-Amand): physics character movement
 - [SerializedCollections](https://assetstore.unity.com/packages/tools/utilities/serialized-dictionary-243052) (
   AYellowpaper): serialised dictionaries in the Inspector
-
-Additional .NET libraries via NuGetForUnity: Microsoft.Bcl.AsyncInterfaces, Microsoft.Bcl.TimeProvider,
-System.ComponentModel.Annotations, System.Threading.Channels.
 
 ## Third-Party Assets and Tutorials
 

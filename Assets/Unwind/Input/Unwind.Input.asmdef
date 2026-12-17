@@ -1,0 +1,15 @@
+{
+    "name": "Unwind.Input",
+    "rootNamespace": "Unwind.Input",
+    "references": [
+        "Unwind.Sim",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.Entities",
+        "Unity.Burst",
+        "Unity.Collections",
+        "Unity.Mathematics"
+    ],
+    "allowUnsafeCode": false,
+    "autoReferenced": false
+}

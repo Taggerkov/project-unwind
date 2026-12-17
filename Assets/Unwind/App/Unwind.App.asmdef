@@ -1,0 +1,29 @@
+{
+    "name": "Unwind.App",
+    "rootNamespace": "Unwind.App",
+    "references": [
+        "Unwind.Sim",
+        "Unwind.Content",
+        "Unwind.Data",
+        "Unwind.Audio",
+        "Unwind.Input",
+        "Unwind.Presentation",
+        "Unwind.UI",
+        "Unwind.Telemetry",
+        "Reflex",
+        "UniTask",
+        "UniTask.Addressables",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Eflatun.SceneReference",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
+        "Unity.Entities",
+        "Unity.Burst",
+        "Unity.Collections",
+        "Unity.Mathematics"
+    ],
+    "allowUnsafeCode": false,
+    "autoReferenced": false
+}

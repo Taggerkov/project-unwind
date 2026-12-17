@@ -1,0 +1,17 @@
+{
+    "name": "Unwind.Data",
+    "rootNamespace": "Unwind.Data",
+    "references": [
+        "Unwind.Sim",
+        "AYellowpaper.SerializedCollections",
+        "Eflatun.SceneReference",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
+        "Unity.Entities",
+        "Unity.Burst",
+        "Unity.Collections",
+        "Unity.Mathematics"
+    ],
+    "allowUnsafeCode": true,
+    "autoReferenced": false
+}
