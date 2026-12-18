@@ -1,0 +1,13 @@
+{
+    "name": "Unwind.Audio",
+    "rootNamespace": "Unwind.Audio",
+    "references": [
+        "UniTask",
+        "UniTask.Addressables",
+        "AYellowpaper.SerializedCollections",
+        "Unity.Addressables",
+        "Unity.ResourceManager"
+    ],
+    "allowUnsafeCode": false,
+    "autoReferenced": false
+}

@@ -1,0 +1,30 @@
+{
+    "name": "Unwind.Editor",
+    "rootNamespace": "Unwind.Editor",
+    "references": [
+        "Unwind.Sim",
+        "Unwind.Content",
+        "Unwind.Data",
+        "Unwind.Audio",
+        "Unwind.Input",
+        "Unwind.Presentation",
+        "Unwind.UI",
+        "Unwind.App",
+        "Reflex",
+        "UniTask",
+        "AYellowpaper.SerializedCollections",
+        "AYellowpaper.SerializedCollections.Editor",
+        "Unity.Addressables.Editor",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
+        "Unity.Entities",
+        "Unity.Burst",
+        "Unity.Collections",
+        "Unity.Mathematics"
+    ],
+    "allowUnsafeCode": false,
+    "autoReferenced": false,
+    "includePlatforms": [
+        "Editor"
+    ]
+}

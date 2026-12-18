@@ -1,0 +1,19 @@
+{
+    "name": "Unwind.Presentation",
+    "rootNamespace": "Unwind.Presentation",
+    "references": [
+        "Unwind.Sim",
+        "Unwind.Data",
+        "Unwind.Audio",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "UniTask",
+        "AYellowpaper.SerializedCollections",
+        "Unity.Entities",
+        "Unity.Burst",
+        "Unity.Collections",
+        "Unity.Mathematics"
+    ],
+    "allowUnsafeCode": true,
+    "autoReferenced": false
+}

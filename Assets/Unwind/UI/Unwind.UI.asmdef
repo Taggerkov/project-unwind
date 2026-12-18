@@ -1,0 +1,17 @@
+{
+    "name": "Unwind.UI",
+    "rootNamespace": "Unwind.UI",
+    "references": [
+        "Unwind.Data",
+        "Unwind.Audio",
+        "Unwind.Input",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "UniTask",
+        "Unity.Addressables",
+        "Unity.ResourceManager"
+    ],
+    "allowUnsafeCode": false,
+    "autoReferenced": false
+}

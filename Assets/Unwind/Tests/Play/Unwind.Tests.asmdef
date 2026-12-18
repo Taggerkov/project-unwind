@@ -1,0 +1,37 @@
+{
+    "name": "Unwind.Tests",
+    "rootNamespace": "Unwind.Tests",
+    "references": [
+        "Unwind.App",
+        "Unwind.Sim",
+        "Unwind.Data",
+        "Unwind.Audio",
+        "Unwind.Input",
+        "Unwind.UI",
+        "Unwind.Presentation",
+        "Unwind.Telemetry",
+        "Reflex",
+        "UniTask",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
+        "Unity.Entities",
+        "Unity.Collections",
+        "Unity.Mathematics",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "UnityEngine.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

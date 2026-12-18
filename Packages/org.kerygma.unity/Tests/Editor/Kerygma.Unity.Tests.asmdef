@@ -1,0 +1,12 @@
+{
+    "name": "Kerygma.Unity.Tests",
+    "rootNamespace": "Kerygma.Tests",
+    "references": ["Kerygma.Unity", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RedeemerSO
   m_EditorClassIdentifier: Assembly-CSharp::Systems.Data.CombatantDataSO
   combatantCode: Combatant_Redeemer
-  combatantName: PLACEHOLDER_REDEEMER_COMBATANT_NAME
+  combatantName: Redeemer
   combatantPrefabReference:
     m_AssetGUID: 69ff5439f33bad74d816a11362640e63
     m_SubObjectName: 

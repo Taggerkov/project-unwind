@@ -1,0 +1,14 @@
+{
+    "name": "Unwind.Audio.Editor",
+    "rootNamespace": "Unwind.Audio.Editor",
+    "references": [
+        "Unwind.Audio",
+        "UniTask",
+        "Reflex"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "allowUnsafeCode": false,
+    "autoReferenced": false
+}
