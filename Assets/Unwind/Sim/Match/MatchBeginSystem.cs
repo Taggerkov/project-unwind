@@ -65,6 +65,7 @@ namespace Unwind.Sim
             SystemAPI.SetComponent(fighter, RoundReset.Cursor(SystemAPI.GetComponent<InputCursor>(fighter)));
             SystemAPI.SetComponent(fighter, default(ActiveHit));
             SystemAPI.SetComponent(fighter, default(Stun));
+            SystemAPI.SetComponent(fighter, Endurance.Fresh);
             SystemAPI.GetBuffer<HitMemory>(fighter).Clear();
         }
     }

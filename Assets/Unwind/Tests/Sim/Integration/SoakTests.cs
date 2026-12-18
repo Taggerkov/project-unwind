@@ -59,11 +59,10 @@ namespace Unwind.Sim.Tests.Integration
                 ticks += matchTicks;
             }
             Assert.AreEqual(matches, invariants.MatchesEnded, $"seed {seed}: one match end per match");
-            // The CPU only jumps or dashes to answer a rekka or an air dash, which it never uses itself.
             CollectionAssert.IsSubsetOf(
                 new[] { SimEventKind.MatchStarted, SimEventKind.RoundStarted, SimEventKind.MoveStarted, SimEventKind.Hit, SimEventKind.Blocked,
-                    SimEventKind.Sound, SimEventKind.RoundEnded, SimEventKind.MatchEnded },
-                invariants.Seen, $"seed {seed}: the fights exercised every event but landing");
+                    SimEventKind.Sound, SimEventKind.Landed, SimEventKind.RoundEnded, SimEventKind.MatchEnded },
+                invariants.Seen, $"seed {seed}: the fights exercised every event including landing");
             TestContext.WriteLine($"seed {seed}: {matches} matches in {ticks} ticks");
             return ticks;
         }

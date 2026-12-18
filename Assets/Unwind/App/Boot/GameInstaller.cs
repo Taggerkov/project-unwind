@@ -45,7 +45,7 @@ namespace Unwind.App
             Add(builder, c => new TickDriver(c.Resolve<KerygmaTelemetry>()));
             Add(builder, _ => new CharacterRegistry());
             Add(builder, c => new CombatSessionLoader(c.Resolve<CharacterRegistry>(), c.Resolve<PlayerRegistry>(),
-                c.Resolve<IAudioPlayer>(), c.Resolve<CombatPresenter>(), c.Resolve<DevOverlays>(), c.Resolve<KerygmaTelemetry>()));
+                c.Resolve<IAudioPlayer>(), c.Resolve<CombatPresenter>(), c.Resolve<DevOverlays>()));
             Add(builder, c => new GameDirector(c.Resolve<UIManager>(), c.Resolve<MainMenuScreen>(), c.Resolve<CombatantSelectScreen>(),
                 c.Resolve<IMusicPlayer>(), c.Resolve<CombatSessionLoader>(), c.Resolve<TickDriver>(), c.Resolve<KerygmaTelemetry>()));
             Add(builder, c => new DevControls(c.Resolve<GameDirector>(), c.Resolve<TickDriver>(), c.Resolve<PlayerRegistry>(), c.Resolve<DevOverlays>()));
@@ -59,7 +59,7 @@ namespace Unwind.App
         }
 
         static CombatPresenter Presenter(GlobalSystems systems, IAudioPlayer audio) =>
-            new(systems.Camera, systems.Hud, audio, systems.HitboxOverlay, systems.InputHistoryOverlay);
+            new(systems.Camera, systems.Hud, audio, Application.isEditor ? systems.HitboxOverlay : null, Application.isEditor ? systems.InputHistoryOverlay : null);
 
         static UISettings DefaultUISettings()
         {

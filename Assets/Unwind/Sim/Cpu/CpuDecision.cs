@@ -52,7 +52,7 @@ namespace Unwind.Sim
         }
 
         /// <summary>Drops the attack being input; holds away when committed to block, neutral otherwise.</summary>
-        static InputCommand WhileStunned(ref CpuState state, in CpuObservation seen)
+        internal static InputCommand WhileStunned(ref CpuState state, in CpuObservation seen)
         {
             state.Motion = default;
             state.Attack = -1;
@@ -61,7 +61,7 @@ namespace Unwind.Sim
         }
 
         /// <summary>The motion's next direction, with the attack's buttons on its last tick.</summary>
-        static InputCommand ContinueMotion(ref CpuState state, ref CpuBlob cpu)
+        internal static InputCommand ContinueMotion(ref CpuState state, ref CpuBlob cpu)
         {
             var direction = CpuMotionPlayer.Advance(ref state.Motion, out var last);
             var buttons = last && state.Attack >= 0 ? cpu.Moves[state.Attack].Buttons : Buttons.None;
@@ -72,7 +72,7 @@ namespace Unwind.Sim
         /// True when the CPU defends this tick: a threat is active, its guard roll (made once per threat) passed,
         /// and the reaction delay is over. Without a threat the roll is forgotten.
         /// </summary>
-        static bool ShouldDefend(ref CpuState state, ref CpuBlob cpu, ref Random rng)
+        internal static bool ShouldDefend(ref CpuState state, ref CpuBlob cpu, ref Random rng)
         {
             if (!state.ThreatActive)
             {
@@ -88,7 +88,7 @@ namespace Unwind.Sim
         }
 
         /// <summary>Starts the counter move when the threat's hint asks for one that is ready, and guards otherwise.</summary>
-        static InputCommand Defend(ref CpuState state, NativeArray<CpuCooldown> cooldowns, in CpuObservation seen, ref CpuBlob cpu)
+        internal static InputCommand Defend(ref CpuState state, NativeArray<CpuCooldown> cooldowns, in CpuObservation seen, ref CpuBlob cpu)
         {
             ref var defence = ref cpu.Defences[state.Defence];
             if (defence.Response == CpuDefenceResponse.CounterMove)
@@ -117,7 +117,7 @@ namespace Unwind.Sim
         /// Starts the cooldowns of <paramref name="hint"/>, then presses its buttons at once when it has no motion
         /// (and cools down), or starts its motion and returns the motion's first tick.
         /// </summary>
-        static InputCommand BeginMove(ref CpuState state, NativeArray<CpuCooldown> cooldowns, in CpuObservation seen, ref CpuBlob cpu, int hint)
+        internal static InputCommand BeginMove(ref CpuState state, NativeArray<CpuCooldown> cooldowns, in CpuObservation seen, ref CpuBlob cpu, int hint)
         {
             ref var move = ref cpu.Moves[hint];
             state.Attack = hint;

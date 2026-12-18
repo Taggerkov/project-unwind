@@ -31,18 +31,31 @@ namespace Unwind.Sim
         public CombatPhase Phase;
         /// <summary>True while an air action may still be used.</summary>
         public bool AirActionLeft;
+        public int Stamina;
+        public bool Guarded;
 
         /// <summary>The gate of a fighter.</summary>
         public static EntryGate Of(in MoveState state, in CharacterStats stats) => new EntryGate
         {
             Posture = state.Posture,
             Phase = state.Phase,
+            Stamina = 100,
             AirActionLeft = state.AirActionsUsed < stats.MaxAirActions,
+        };
+
+        public static bool AllowsStance(DuelRole role, bool guarded) => role switch
+        {
+            DuelRole.GuardPress => guarded,
+            DuelRole.OpenHook => !guarded,
+            _ => true,
         };
 
         /// <summary>True when <paramref name="move"/> may be entered now.</summary>
         public readonly bool Admits(ref MoveDef move, bool allowFollowUp)
         {
+            if (!AllowsStance(move.Role, Guarded)) return false;
+            if (move.Role is DuelRole.Low or DuelRole.Trip or DuelRole.Grab && Posture == Posture.Airborne) return false;
+            if (move.Cost > Stamina) return false;
             if (move.FollowUp && !allowFollowUp) return false;
             if (move.NeedsAirAction && !AirActionLeft) return false;
             if (move.Posture != Posture.Any && move.Posture != Posture) return false;

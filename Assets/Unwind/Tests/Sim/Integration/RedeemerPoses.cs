@@ -9,10 +9,9 @@ using AuthoredBox = Unity.Mathematics.Geometry.MinMaxAABB;
 namespace Unwind.Sim.Tests.Integration
 {
     /// <summary>
-    /// The boxes of the Redeemer's pose sheet (RedeemerCombatantPoseSheet and its collections 0, 1, 2, 4,
-    /// 50 and 55), copied as authored (local X depth, Y up, Z forward) and baked by <see cref="PoseBoxBaker"/>.
-    /// Every damage and block level uses the same collection, as in the sheet. Poses the sheet lacks (the
-    /// crouch transitions 301 and 302, the placeholder 999) fall back to the default pose.
+    /// Simulation fixture for collections 0, 1, 2, 4,
+    /// 50 and 55. The long punch deliberately covers both spawns for scripted trades and guard tests.
+    /// Live combat instead uses the short punch baked from the actual pose sheet.
     /// </summary>
     static class RedeemerPoses
     {

@@ -26,6 +26,8 @@ namespace Unwind.Sim
             {
                 var a = MoveFighters.LoadActor(em, fighter);
                 var env = MoveFighters.LoadEnv(em, fighter, a.Body.Facing);
+                if (env.Stun.PendingHit)
+                    env.Stun.Ticks = em.GetComponentData<Endurance>(fighter).HitFrames(env.Stun.Ticks);
                 var stun = env.Stun;
                 var sound = MoveReactions.OnHitConnected(ref a, em.GetComponentData<HitSignals>(fighter));
                 if (sound >= 0)

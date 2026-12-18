@@ -107,7 +107,7 @@ namespace Unwind.Sim.Tests.Integration
         [Test]
         public void DoubleKnockoutGoesToPlayerTwo()
         {
-            const string Trade = "5+L 5*29";
+            const string Trade = "5+L 5*63";
             for (var trade = 1; trade < 25; trade++)
             {
                 var press = _f.Play(Trade, Trade);

@@ -20,6 +20,7 @@ namespace Unwind.Presentation
         readonly CombatSounds _sounds;
         readonly HitboxOverlay _boxes;
         readonly InputHistoryOverlay _inputs;
+        readonly Reliquary[] _armor = new Reliquary[2];
         readonly FighterView[] _fighters = new FighterView[2];
         SimWorld _sim;
 
@@ -64,6 +65,10 @@ namespace Unwind.Presentation
                 var fighter = sim.Fighter(slot);
                 var move = sim.Get<MoveState>(fighter);
                 _fighters[slot].Bind(sim.Get<Body>(fighter), move);
+                _armor[slot] = _fighters[slot].gameObject.AddComponent<Reliquary>();
+                _armor[slot].Fit(slot);
+                _hud.ShowMeter(slot, sim.Get<Endurance>(fighter), sim.Get<Combatant>(fighter).Controller == ControllerKind.Cpu,
+                    DuelRules.Role(_sim.Entities, fighter));
                 _hud.SetHealth(slot, sim.Get<Health>(fighter).Fraction, move.Phase == CombatPhase.Hitstun);
             }
 
@@ -82,7 +87,10 @@ namespace Unwind.Presentation
             {
                 var fighter = _sim.Fighter(slot);
                 var move = _sim.Get<MoveState>(fighter);
-                _fighters[slot].Capture(_sim.Get<Body>(fighter), move);
+                _fighters[slot].Capture(_sim.Get<Body>(fighter), move,
+                    _sim.Get<Endurance>(fighter).Guarded, _sim.Get<Stun>(fighter).Ticks);
+                _hud.ShowMeter(slot, _sim.Get<Endurance>(fighter), _sim.Get<Combatant>(fighter).Controller == ControllerKind.Cpu,
+                    DuelRules.Role(_sim.Entities, fighter));
                 _hud.TrackStun(slot, move.Phase == CombatPhase.Hitstun);
                 RecordInput(slot, fighter);
             }
@@ -111,6 +119,7 @@ namespace Unwind.Presentation
             if (_boxes) _boxes.Hide();
             if (_inputs) _inputs.Hide();
             _sounds.Unbind();
+            Array.Clear(_armor, 0, _armor.Length);
             _fighters[0] = _fighters[1] = null;
             _sim = null;
         }
@@ -130,8 +139,17 @@ namespace Unwind.Presentation
                     foreach (var fighter in _fighters) fighter.Snap();
                     break;
                 case SimEventKind.Hit:
+                    _sounds.Play(e.Other, e.A >= (int)HitLevel.Three ? 2 : 1);
+                    _armor[e.Other].Sparks(false);
                     _camera.ShakeFor((HitLevel)e.A);
                     _hud.ShowHit(e.Other, HealthAfter(e.Other, e.Y));
+                    break;
+                case SimEventKind.Blocked:
+                    _sounds.Play(e.Other, 3);
+                    _armor[e.Other].Sparks(true);
+                    break;
+                case SimEventKind.Landed:
+                    _sounds.Play(e.Slot, 4);
                     break;
                 case SimEventKind.Sound:
                     _sounds.Play(e.Slot, e.A);

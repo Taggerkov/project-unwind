@@ -30,23 +30,23 @@ namespace Unwind.Sim.Tests.Content
         ref MoveDef Def(short id) => ref _set.Value.Moves[id];
 
         [TestCase(CommonMove.Stand, 45, "0Nx9 1Nx9 2Nx9 1Nx9 0Nx9")]
-        [TestCase(CommonMove.ForwardWalk, 10, "999Nx10")]
-        [TestCase(CommonMove.BackWalk, 10, "999Nx10")]
-        [TestCase(CommonMove.StandToCrouch, 100, "301Nx3 302Nx3")]
-        [TestCase(CommonMove.CrouchToStand, 100, "302Nx3 301Nx3")]
+        [TestCase(CommonMove.ForwardWalk, 10, "0Nx10")]
+        [TestCase(CommonMove.BackWalk, 10, "0Nx10")]
+        [TestCase(CommonMove.StandToCrouch, 100, "1Nx3 400Nx3")]
+        [TestCase(CommonMove.CrouchToStand, 100, "400Nx3 1Nx3")]
         [TestCase(CommonMove.Crouch, 36, "400Nx9 401Nx9 402Nx9 401Nx9")]
-        [TestCase(CommonMove.JumpPre, 100, "999Sx3")]
-        [TestCase(CommonMove.Jump, 10, "999Nx10")]
-        [TestCase(CommonMove.JumpLand, 100, "999Nx5")]
+        [TestCase(CommonMove.JumpPre, 100, "0Sx3")]
+        [TestCase(CommonMove.Jump, 10, "0Nx10")]
+        [TestCase(CommonMove.JumpLand, 100, "0Nx5")]
         public void CommonMoveFrameData(CommonMove move, int maxTicks, string expected) =>
             Assert.AreEqual(expected, _h.Trace((short)move, maxTicks));
 
         [TestCase(Redeemer.LightPunch, "100Sx3 101Sx3 102A*x3 101Rx3 100Rx3")]
-        [TestCase(Redeemer.Rekka1, "200Sx3 201Sx3 201A*x3 201R*x3 200R*x100")]
-        [TestCase(Redeemer.Rekka2, "200Sx3 201Sx3 201A*x3 201R*x3 200R*x100")]
-        [TestCase(Redeemer.Rekka3, "200Sx3 201Sx3 201A*x3 201R*x3 200R*x3")]
-        [TestCase(Redeemer.AirBackDash, "999Sx10")]
-        [TestCase(Redeemer.AirForwardDash, "999Sx20")]
+        [TestCase(Redeemer.Rekka1, "200Sx3 201Sx3 201A*x3 201Rx3 200Rx19")]
+        [TestCase(Redeemer.Rekka2, "200Sx3 201Sx3 201A*x3 201Rx3 200Rx19")]
+        [TestCase(Redeemer.Rekka3, "200Sx3 201Sx3 201A*x3 201Rx3 200Rx3")]
+        [TestCase(Redeemer.AirBackDash, "0Sx10")]
+        [TestCase(Redeemer.AirForwardDash, "0Sx20")]
         public void MoveFrameData(short move, string expected) => Assert.AreEqual(expected, _h.Trace(move));
 
         [Test]
@@ -136,7 +136,7 @@ namespace Unwind.Sim.Tests.Content
         [Test]
         public void BackDashWaitsForLandingWithoutFriction()
         {
-            Assert.AreEqual("999Sx10", _h.Trace(Redeemer.BackDash, 10));
+            Assert.AreEqual("0Sx10", _h.Trace(Redeemer.BackDash, 10));
             Assert.AreEqual(new float2(-4.5f, 1.8f), _h.A.Body.FreeVelocity);
             Assert.IsTrue(_h.A.Body.IgnoreFriction);
             Assert.AreEqual(Posture.Airborne, _h.A.State.Posture);
@@ -234,7 +234,7 @@ namespace Unwind.Sim.Tests.Content
         [Test]
         public void CancelLists()
         {
-            Assert.AreEqual(new short[] { Redeemer.ForwardRun, Redeemer.LightPunch }, Def(Redeemer.LightPunch).Gatlings.ToArray());
+            Assert.AreEqual(new short[] { Redeemer.ForwardRun, Redeemer.LightPunch, Redeemer.Sweep, Redeemer.Crush, Redeemer.Bash, Redeemer.KneeTap, Redeemer.CrownBreaker, Redeemer.Bulwark, Redeemer.WideHook }, Def(Redeemer.LightPunch).Gatlings.ToArray());
             Assert.AreEqual(new[] { Redeemer.Rekka2 }, Def(Redeemer.Rekka1).Gatlings.ToArray());
             Assert.AreEqual(new[] { Redeemer.Rekka3 }, Def(Redeemer.Rekka2).Gatlings.ToArray());
             Assert.AreEqual(0, Def(Redeemer.Rekka3).Gatlings.Length);

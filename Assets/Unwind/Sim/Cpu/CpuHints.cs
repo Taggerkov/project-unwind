@@ -5,6 +5,7 @@ namespace Unwind.Sim
     {
         /// <summary>Distance to the opponent, in world units, the CPU walks toward.</summary>
         public float PreferredDistance;
+        public bool Adaptive;
         /// <summary>Dead zone around the preferred distance inside which the CPU stands still.</summary>
         public float DistanceTolerance;
         /// <summary>Chance in percent, rolled each tick an attack is possible, to start it.</summary>
@@ -17,11 +18,15 @@ namespace Unwind.Sim
         public int GlobalAttackCooldownTicks;
     }
 
+    public enum CpuUse : byte { Strike, Jump, Run, BackStep, AirIn, AirOut, Swap, Parry, FollowUp, Reaction }
+
     /// <summary>One move the CPU may start: how to input it, at which distance, how much it wants it and how often.</summary>
     public struct CpuMoveHint
     {
         /// <summary>The move this hint inputs, an id of the CPU's own move set.</summary>
         public short MoveId;
+        public CpuUse Use;
+        public int Startup;
         /// <summary>Buttons pressed on the last tick of the motion; None for a motion alone.</summary>
         public Buttons Buttons;
         /// <summary>Motion played before the buttons; None for an instant press.</summary>

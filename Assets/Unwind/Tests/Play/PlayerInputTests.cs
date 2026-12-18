@@ -71,9 +71,9 @@ namespace Unwind.Tests
             yield return Wait.Until(() => Move.MoveId != standing && Move.Phase is CombatPhase.Startup or CombatPhase.Active, MoveSeconds, "the attack to start");
             Input.Release(_keyboard.uKey);
             yield return Wait.Until(() => Move.PoseId != idlePose, MoveSeconds, "the attack's pose");
-            yield return null;
-
-            Assert.That(Changed(idle, Pose(view)), Is.GreaterThan(0), "bones moved by the attack's pose");
+            // The first sample is the neutral grip. A render frame can pass without a simulation tick.
+            yield return Wait.Until(() => Move.MoveId != standing && Move.Frame >= 2 &&
+                Changed(idle, Pose(view)) > 0, MoveSeconds, "the jab to leave the neutral grip");
         }
 
         /// <summary>A press and release between two steps still reaches the next step.</summary>

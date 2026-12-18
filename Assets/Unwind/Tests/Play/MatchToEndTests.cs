@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
 using Unwind.App;
 using Unwind.Sim;
@@ -52,6 +53,7 @@ namespace Unwind.Tests
                     roundsSeen = state.RoundsP1 + state.RoundsP2;
                     if (roundsSeen == 1) yield return CheckFirstRoundLights(hud, state.RoundsP1 == 1 ? 0 : 1);
                 }
+                if (state.Phase == MatchPhase.Over) break;
                 yield return null;
             }
 
@@ -59,6 +61,17 @@ namespace Unwind.Tests
             Assert.That(int.Parse(timerTexts[1]), Is.LessThan(int.Parse(timerTexts[0])), "the timer counts down");
             Assert.That(roundsSeen, Is.GreaterThanOrEqualTo(MatchRules.DefaultFirstTo), "rounds played");
 
+            Assert.That(Game.Director.Session.IsOver, Is.True);
+            var keys = InputSystem.AddDevice<Keyboard>();
+            Game.Dev.TimeScale = 1;
+            yield return Tap(keys.rKey);
+            yield return Wait.Until(() => Game.Sim.State.Phase == MatchPhase.Fighting, 3f, "rematch");
+            Assert.AreEqual(0, Game.Sim.State.RoundsP1 + Game.Sim.State.RoundsP2);
+            yield return Tap(keys.escapeKey);
+            var paused = Game.Sim.State.Tick;
+            yield return Wait.Frames(8);
+            Assert.AreEqual(paused, Game.Sim.State.Tick);
+            yield return Tap(keys.qKey);
             yield return Wait.Until(() => Game.MainMenuShown, 15f, "the main menu after the match");
             yield return Session.AssertReleased();
 

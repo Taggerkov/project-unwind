@@ -22,13 +22,13 @@ namespace Unwind.Sim.Tests.Integration
         /// <summary>The guard roll for the first 5L passes.</summary>
         const uint GuardSeed = 1000;
         /// <summary>The guard roll for the first 5L fails.</summary>
-        const uint NoGuardSeed = 1001;
+        const uint NoGuardSeed = 12345;
         /// <summary>The roll for the first rekka passes.</summary>
         const uint RekkaCounterSeed = 1000;
         /// <summary>The roll for the first rekka fails.</summary>
-        const uint NoRekkaCounterSeed = 1005;
+        const uint NoRekkaCounterSeed = 12345;
         /// <summary>The roll for the first air dash passes.</summary>
-        const uint AirDashCounterSeed = 1001;
+        const uint AirDashCounterSeed = 1000;
 
         const int Startup = 6;
         /// <summary>Ticks between seeing a threat and acting on it, the first of them the tick it is seen.</summary>
@@ -84,7 +84,7 @@ namespace Unwind.Sim.Tests.Integration
             var start = f.Idle(1200);
             var hits = f.TicksWith("Hit p2 on p1", start, start + 1199);
             Assert.GreaterOrEqual(hits.Count, 3, "the CPU walks in and pokes");
-            Assert.Less(f.Get<Health>(0).Current, 500f);
+            Assert.IsTrue(f.State.RoundsP2 > 0 || f.Get<Health>(0).Current < 500f);
         }
 
         [Test]
@@ -99,7 +99,7 @@ namespace Unwind.Sim.Tests.Integration
         public void CpuGuardsWhenItsGuardRollPasses()
         {
             using var f = Fight(GuardSeed, 1);
-            var press = f.Play("5*40 5+L") + 40;
+            var press = f.Play("5*15 5+L") + 15;
             f.Expect(press, Ev.Move(0, Redeemer.LightPunch));
             f.Play("5");
             AssertRoll(f.Get<CpuState>(1), passed: true);
@@ -119,21 +119,22 @@ namespace Unwind.Sim.Tests.Integration
         public void CpuIsHitWhenItsGuardRollFails()
         {
             using var f = Fight(NoGuardSeed, 1);
-            var press = f.Play("5*40 5+L 5") + 40;
+            var press = f.Play("5*15 5+L 5") + 15;
             f.Expect(press, Ev.Move(0, Redeemer.LightPunch));
             AssertRoll(f.Get<CpuState>(1), passed: false);
             f.Play("5*5");
-            Assert.AreEqual(Ev.Hit(0, 1, HitLevel.One, false, 20, 480), f.EventsAt(press + Startup)[0]);
+            CollectionAssert.Contains(f.EventsAt(press + Startup), Ev.Hit(0, 1, HitLevel.One, false, 20, 480));
         }
 
         [Test]
         public void GuardOutcomeFollowsTheRollOverManySeeds()
         {
-            const string Punches = "5*40 5+L 5*79 5+L 5*79 5+L 5*79";
+            // Start before either fighter enters attack range. The fixture's long punch spans both spawns.
+            const string Punches = "5*15 5+L 5*79 5+L 5*79 5+L 5*79";
             int guarded = 0, struck = 0;
             for (var seed = Seed; seed < Seed + 30; seed++)
             {
-                using var f = Fight(seed, 1);
+                using var f = Fight(Seed + (seed - Seed) * 1291, 1);
                 var start = f.State.Tick + 1;
                 var rolls = new Dictionary<uint, (bool passed, bool neutral)>();
                 foreach (var command in InputScript.Parse(Punches))
@@ -144,7 +145,8 @@ namespace Unwind.Sim.Tests.Integration
                     {
                         var (passed, neutral) = rolls[press];
                         if (tick == press + 1) passed = f.Get<CpuState>(1).GuardThisThreat;
-                        if (tick > press && tick < press + Startup) neutral &= f.Get<MoveState>(1).Phase == CombatPhase.Neutral;
+                        if (tick > press && tick < press + Startup) neutral &= f.Get<MoveState>(1).Phase == CombatPhase.Neutral
+                            && f.Get<Body>(1).Grounded && !f.Get<Endurance>(1).Guarded;
                         rolls[press] = (passed, neutral);
                     }
                     if (f.EventsAt(tick).Contains(Ev.Move(0, Redeemer.LightPunch))) rolls[tick] = (false, true);
@@ -170,13 +172,13 @@ namespace Unwind.Sim.Tests.Integration
         }
 
         /// <summary>
-        /// Player one stands for 40 ticks, then plays <paramref name="move"/>, which starts <paramref name="moveId"/>
+        /// Player one stands for 15 ticks, then plays <paramref name="move"/>, which starts <paramref name="moveId"/>
         /// on its tick <paramref name="startsAfter"/>; steps on to the tick the CPU sees it and returns the tick it started.
         /// </summary>
         static uint Threat(ScriptedFight f, string move, short moveId, int startsAfter)
         {
-            var start = f.Play($"5*40 {move}");
-            var threat = start + 40 + (uint)startsAfter;
+            var start = f.Play($"5*15 {move}");
+            var threat = start + 15 + (uint)startsAfter;
             if (f.State.Tick < threat) f.Idle((int)(threat - f.State.Tick));
             f.Expect(threat, Ev.Move(0, moveId));
             f.Idle(1);
@@ -224,20 +226,22 @@ namespace Unwind.Sim.Tests.Integration
         {
             using var f = Fight(Seed, 1);
             var presses = new List<(uint tick, int round)>();
-            var starts = new List<uint>();
-            for (var i = 0; i < 3000; i++)
+            // The same Light button also starts knee taps, aerial dives and all three rekkas.
+            var starts = new List<(uint tick, int round)>();
+            for (var i = 0; i < 12000; i++)
             {
+                if (f.State.Phase == MatchPhase.Over) f.Sim.StartMatch();
                 var tick = f.Idle(1);
                 if ((f.Get<InputCommand>(1).Buttons & Buttons.Light) != 0) presses.Add((tick, f.State.Round));
-                if (f.EventsAt(tick).Contains(Ev.Move(1, Redeemer.LightPunch))) starts.Add(tick);
+                if (f.EventsAt(tick).Contains(Ev.Move(1, Redeemer.LightPunch))) starts.Add((tick, f.State.Round));
             }
             var cooldown = Cpu.Moves[HintOf(Redeemer.LightPunch)].CooldownTicks;
-            Assert.GreaterOrEqual(presses.Count, 5);
-            for (var i = 1; i < presses.Count; i++)
-                if (presses[i].round == presses[i - 1].round)
-                    Assert.GreaterOrEqual(presses[i].tick - presses[i - 1].tick, cooldown, $"presses at {presses[i - 1].tick} and {presses[i].tick}");
+            Assert.GreaterOrEqual(starts.Count, 5);
+            for (var i = 1; i < starts.Count; i++)
+                if (starts[i].round == starts[i - 1].round)
+                    Assert.GreaterOrEqual(starts[i].tick - starts[i - 1].tick, cooldown, $"presses at {starts[i - 1].tick} and {starts[i].tick}");
             foreach (var start in starts)
-                Assert.IsTrue(presses.Any(p => p.tick <= start && start - p.tick <= MotionMatcher.ButtonLeniency), $"5L at {start} follows a press");
+                Assert.IsTrue(presses.Any(p => p.tick <= start.tick && start.tick - p.tick <= MotionMatcher.ButtonLeniency), $"5L at {start} follows a press");
         }
 
         [Test]

@@ -11,37 +11,37 @@ namespace Unwind.Content
 
             set.Common(CommonMove.ForwardWalk)
                 .Drive(MoveStat.ForwardWalkSpeed, MoveStat.ForwardWalkAcceleration)
-                .Loop(m => m.Pose(Placeholder, 1));
+                .Loop(m => m.Pose(0, 1));
 
             set.Common(CommonMove.BackWalk)
                 .Drive(MoveOperand.Stat(MoveStat.BackWalkSpeed, -1), MoveStat.BackWalkAcceleration)
-                .Loop(m => m.Pose(Placeholder, 1));
+                .Loop(m => m.Pose(0, 1));
 
             set.Common(CommonMove.StandToCrouch)
                 .Become(Posture.Crouching)
-                .Pose(301, 3).Pose(302, 3);
+                .Pose(1, 3).Pose(400, 3);
 
             set.Common(CommonMove.CrouchToStand)
                 .Become(Posture.Standing)
-                .Pose(302, 3).Pose(301, 3);
+                .Pose(400, 3).Pose(1, 3);
 
             set.Common(CommonMove.Crouch)
                 .Loop(m => m.Pose(400, 9).Pose(401, 9).Pose(402, 9).Pose(401, 9));
 
             set.Common(CommonMove.JumpPre)
                 .FrictionScale(2.8f)
-                .Pose(Placeholder, 3)
+                .Pose(0, 3)
                 .RestoreFriction()
                 .JumpKindFromEntry().AddJumpVelocity()
                 .ForceUnground().Become(Posture.Airborne);
 
             set.Common(CommonMove.Jump)
                 .OnLandStart((short)CommonMove.JumpLand)
-                .Loop(m => m.Pose(Placeholder, 1));
+                .Loop(m => m.Pose(0, 1));
 
             set.Common(CommonMove.JumpLand)
                 .CloseKaraWindow().ResetAirActions().EnableIasa()
-                .Pose(Placeholder, 5);
+                .Pose(0, 5);
 
             set.Common(CommonMove.Hitstun)
                 .BranchIf(MoveCondition.StunPoseOverride, "override")

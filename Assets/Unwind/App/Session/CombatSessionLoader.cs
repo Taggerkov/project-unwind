@@ -13,7 +13,7 @@ namespace Unwind.App
 {
     /// <summary>
     /// Loads a combat session: the encounter's assets, the simulation, both fighters' sounds, then binds the
-    /// presenter and proclaims the match. A load that fails or is cancelled releases what it took.
+    /// presenter. A load that fails or is cancelled releases what it took.
     /// </summary>
     public sealed class CombatSessionLoader
     {
@@ -22,21 +22,19 @@ namespace Unwind.App
         readonly IAudioPlayer _audio;
         readonly CombatPresenter _presenter;
         readonly DevOverlays _overlays;
-        readonly KerygmaTelemetry _telemetry;
 
         /// <summary>A loader drawing on the given services.</summary>
         public CombatSessionLoader(CharacterRegistry characters, PlayerRegistry players, IAudioPlayer audio,
-            CombatPresenter presenter, DevOverlays overlays, KerygmaTelemetry telemetry)
+            CombatPresenter presenter, DevOverlays overlays)
         {
             _characters = characters;
             _players = players;
             _audio = audio;
             _presenter = presenter;
             _overlays = overlays;
-            _telemetry = telemetry;
         }
 
-        /// <summary>Loads the session of <paramref name="encounter"/>, shown and proclaimed but not started.</summary>
+        /// <summary>Loads the session of <paramref name="encounter"/>, shown but not started.</summary>
         /// <param name="encounter">Both characters, the stage and their display names.</param>
         /// <param name="cancellationToken">Stops the load between steps; what was taken is released.</param>
         public async UniTask<CombatSession> LoadAsync(CombatEncounterData encounter, CancellationToken cancellationToken)
@@ -52,9 +50,7 @@ namespace Unwind.App
                 _presenter.Bind(sim, loaded.ViewP1, loaded.ViewP2);
                 cleanup.Push(_presenter.Unbind);
                 _overlays.AfterBind(sim);
-                _telemetry.EnterMatch(sim, Info(encounter, loaded));
-                cleanup.Push(_telemetry.LeaveMatch);
-                return new CombatSession(sim, controllers, _presenter, cleanup);
+                return new CombatSession(sim, controllers, _presenter, cleanup, Info(encounter, loaded));
             }
             catch
             {

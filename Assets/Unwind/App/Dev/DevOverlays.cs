@@ -3,7 +3,7 @@ using Unwind.Sim;
 
 namespace Unwind.App
 {
-    /// <summary>Whether the development overlays (hitboxes and the input history) are shown. Both are shown by default; either may be absent.</summary>
+    /// <summary>Whether the development overlays (hitboxes and the input history) are shown. Both are hidden by default; either may be absent.</summary>
     public sealed class DevOverlays
     {
         readonly HitboxOverlay _boxes;
@@ -17,10 +17,10 @@ namespace Unwind.App
         }
 
         /// <summary>Whether the hitboxes and hurtboxes are drawn.</summary>
-        public bool BoxesShown { get; private set; } = true;
+        public bool BoxesShown { get; private set; }
 
         /// <summary>Whether the input history is listed during a match.</summary>
-        public bool InputHistoryShown { get; private set; } = true;
+        public bool InputHistoryShown { get; private set; }
 
         /// <summary>Shows or hides the boxes.</summary>
         public void ShowBoxes(bool shown)
@@ -43,6 +43,7 @@ namespace Unwind.App
         /// <summary>Applies the toggles to a match the presenter has just bound, which shows the input history by default.</summary>
         public void AfterBind(SimWorld sim)
         {
+            ShowBoxes(BoxesShown);
             if (!InputHistoryShown) ShowInputHistory(false, sim);
         }
 

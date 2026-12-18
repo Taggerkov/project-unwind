@@ -93,7 +93,9 @@ namespace Unwind.Tests
             Assume.That(history, Is.Not.Null, "the scene has an input history overlay");
             var historyRoot = history.GetComponent<UIDocument>().rootVisualElement;
 
-            Assert.That(Game.Dev.BoxesShown && Game.Dev.InputHistoryShown, Is.True, "both shown by default");
+            Assert.That(Game.Dev.BoxesShown || Game.Dev.InputHistoryShown, Is.False, "both hidden by default");
+            Game.Dev.BoxesShown = true;
+            Game.Dev.InputHistoryShown = true;
             yield return Wait.Until(() => ActiveBoxes(boxes.transform) > 0, 5f, "boxes drawn");
             Assert.That(historyRoot.style.display.value, Is.EqualTo(DisplayStyle.Flex), "history listed");
 

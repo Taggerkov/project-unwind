@@ -1,3 +1,9 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Threading.Tasks;
+using Unwind.App;
+using Unwind.Sim;
 using System.Collections;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -7,12 +13,7 @@ using Unwind.Telemetry;
 
 namespace Unwind.Tests
 {
-    /// <summary>
-    /// Telemetry from inside the game. The Kerygma add-on offers no consumer outside its own editor tests, so
-    /// what is checked is what the game exposes: the host starts, binds its socket under
-    /// <c>$XDG_RUNTIME_DIR/kerygma/</c>, keeps serving through the flow, and releases the endpoint on shutdown
-    /// so the next boot binds it again. What it proclaims (game.state among it) is not read back.
-    /// </summary>
+    /// <summary>Boot, lifecycle and readback through the native Kerygma endpoint.</summary>
     public sealed class TelemetryTests : GameFixture
     {
         static readonly Regex Sharing = new("^Log: KerygmaTelemetry: sharing on (.+)$");
@@ -54,6 +55,99 @@ namespace Unwind.Tests
             yield return Game.Boot();
             Assert.That(Endpoint(), Is.EqualTo(endpoint));
             Assert.That(File.Exists(endpoint), Is.True, "the endpoint after the second boot");
+        }
+
+        Dictionary<string, byte[]> _values;
+
+        IEnumerator Read(params string[] keys)
+        {
+            string endpoint = Path.GetFileName(Endpoint());
+            var task = Task.Run(() => TelemetryProbe.Read(endpoint, keys));
+            yield return Wait.Until(() => task.IsCompleted, 10f, "Kerygma replies");
+            _values = task.GetAwaiter().GetResult();
+            Assert.That(_values.Keys, Is.EquivalentTo(keys));
+        }
+
+        string Text(string key) => Encoding.UTF8.GetString(_values[key]);
+
+        [UnityTest]
+        public IEnumerator LiveValues_FollowPauseRoundResetAndDetach()
+        {
+            Endpoint();
+            yield return Session.BeginCombat();
+            Game.Dev.AutoTick = false;
+            Game.Dev.SetControl(0, SlotControl.Idle);
+            Game.Dev.SetControl(1, SlotControl.Cpu);
+            var sim = Game.Sim;
+            sim.StartMatch();
+            Game.Dev.StepOnce();
+            var first = sim.Fighter(0);
+            var second = sim.Fighter(1);
+            Assert.True(MoveNameCache.Set(sim, 0) == MoveNameCache.Set(sim, 1));
+            sim.Set(first, new Endurance { Guarded = true, Reserve = 1800, Delay = 10 });
+            sim.Set(second, new Endurance { Reserve = 600, Delay = 10 });
+            var health = sim.Get<Health>(first);
+            health.Current = health.Max / 2;
+            sim.Set(first, health);
+            Game.Dev.StepOnce();
+            yield return Read("match.id", "p1.moves", "p2.moves", "p1.move_id", "p1.move", "match.paused",
+                "p1.life", "p1.stamina", "p1.guarded", "p1.autoblock", "p1.ai_state", "p2.ai_state", "p2.ai_saving");
+            var identity = Text("match.id");
+            Assert.True(Guid.TryParseExact(identity, "N", out _));
+            Assert.AreEqual(Text("p1.moves"), Text("p2.moves"));
+            var list = UnityEngine.JsonUtility.FromJson<MoveNameCache.Catalogue>(Text("p1.moves")).moves;
+            Assert.AreEqual(MoveNameCache.Set(sim, 0).Value.Moves.Length, list.Length);
+            Assert.AreEqual("guarded", Array.Find(list, m => m.name == "Bulwark").stance);
+            Assert.AreEqual("unguarded", Array.Find(list, m => m.name == "Wide hook").stance);
+            Assert.AreEqual(Text("p1.move"), list[BitConverter.ToInt32(_values["p1.move_id"], 0)].name);
+            Assert.AreEqual(.5f, BitConverter.ToSingle(_values["p1.life"], 0));
+            Assert.AreEqual(30f, BitConverter.ToSingle(_values["p1.stamina"], 0));
+            foreach (var key in new[] { "p1.guarded", "p1.autoblock", "match.paused", "p2.ai_saving" })
+                Assert.AreEqual(new byte[] { 1 }, _values[key], key);
+            Assert.AreEqual("none", Text("p1.ai_state"));
+            Assert.AreEqual(TelemetryText.Of(sim.Get<CpuState>(second).Phase), Text("p2.ai_state"));
+
+            Game.Dev.SetControl(1, SlotControl.Idle);
+            var match = sim.State;
+            match.TimerTicks = 1;
+            sim.Set(sim.Match, match);
+            Game.Dev.StepOnce();
+            yield return Read("match.phase", "match.intermission", "match.last_reason", "p2.ai_state", "p2.ai_saving");
+            Assert.AreEqual("intermission", Text("match.phase"));
+            Assert.AreEqual(new byte[] { 1 }, _values["match.intermission"]);
+            Assert.AreEqual("timeout", Text("match.last_reason"));
+            Assert.AreEqual("none", Text("p2.ai_state"));
+            Assert.AreEqual(new byte[] { 0 }, _values["p2.ai_saving"]);
+            Game.Dev.StepOnce();
+            yield return Read("match.phase", "p1.guarded", "p1.life");
+            Assert.AreEqual("fighting", Text("match.phase"));
+            Assert.AreEqual(new byte[] { 0 }, _values["p1.guarded"]);
+            Assert.AreEqual(1f, BitConverter.ToSingle(_values["p1.life"], 0));
+
+            match = sim.State;
+            match.TimerTicks = 1;
+            sim.Set(sim.Match, match);
+            sim.Set(first, health);
+            Game.Dev.StepOnce();
+            yield return Read("match.phase", "match.winner", "match.intermission");
+            Assert.AreEqual("over", Text("match.phase"));
+            Assert.AreEqual(2u, BitConverter.ToUInt32(_values["match.winner"], 0));
+            Assert.AreEqual(new byte[] { 0 }, _values["match.intermission"]);
+            sim.StartMatch();
+            Game.Dev.StepOnce();
+            yield return Read("match.id", "match.phase", "match.winner", "match.last_reason");
+            Assert.AreNotEqual(identity, Text("match.id"));
+            Assert.AreEqual("fighting", Text("match.phase"));
+            Assert.AreEqual(0u, BitConverter.ToUInt32(_values["match.winner"], 0));
+            Assert.AreEqual("none", Text("match.last_reason"));
+
+            Game.Dev.BeginCharacterSelect();
+            yield return Wait.Until(() => Game.CharacterSelectShown, 10f, "character select");
+            yield return Read("p1.moves", "p2.ai_state", "match.phase", "game.state");
+            Assert.IsNull(_values["p1.moves"]);
+            Assert.IsNull(_values["p2.ai_state"]);
+            Assert.IsNull(_values["match.phase"]);
+            Assert.AreEqual("characterselect", Text("game.state"));
         }
 
         /// <summary>The socket path of the endpoint the host logged at boot; inconclusive where it did not share.</summary>

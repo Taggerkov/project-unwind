@@ -45,10 +45,17 @@ namespace Unwind.Sim
         /// <summary>Opponent's move frame on the last tick seen.</summary>
         public int OpponentFrame;
 
+        // Evidence decays when the opponent leaves guard or takes the initiative.
+        public int GuardHabit, Pressure;
+        public bool Saving, TriedCancel, ParryPlanned;
+        public int LastMove, LastFrame, MobilityDelay;
+        public InputCommand Held;
+
         /// <summary>The state at the start of <paramref name="round"/>: repositioning, no threat, no attack.</summary>
         public static CpuState Begin(int round) => new()
         {
             Round = round,
+            LastMove = -1,
             Defence = -1,
             Attack = -1,
             OpponentMoveId = -1,

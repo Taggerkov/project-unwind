@@ -92,10 +92,11 @@ namespace Unwind.Sim
         {
             var entity = Entities.CreateEntity(
                 typeof(Combatant), typeof(CharacterStats), typeof(Health), typeof(Body), typeof(MoveState),
-                typeof(ActiveHit), typeof(Stun), typeof(HitSignals), typeof(InputCommand), typeof(InputCursor),
+                typeof(Endurance), typeof(ActiveHit), typeof(Stun), typeof(HitSignals), typeof(InputCommand), typeof(InputCursor),
                 typeof(PoseBoxes), typeof(InputSample), typeof(Hurtbox), typeof(Hitbox), typeof(HitMemory));
             Entities.SetComponentData(entity, new Combatant { Slot = slot });
             Entities.SetComponentData(entity, stats);
+            Entities.SetComponentData(entity, Endurance.Fresh);
             Entities.SetComponentData(entity, new Health { Current = stats.MaxHealth, Max = stats.MaxHealth });
             var body = new Body { Position = spawn, Facing = facing, Grounded = true };
             body.ResetOverrides();

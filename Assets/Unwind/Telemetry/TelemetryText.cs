@@ -12,10 +12,15 @@ namespace Unwind.Telemetry
         /// <summary>Text for no running move.</summary>
         public const string NoMove = "none";
 
+        static readonly string[] MatchPhases = LowerNames<MatchPhase>();
+        static readonly string[] CpuPhases = LowerNames<CpuPhase>();
         static readonly string[] Phases = LowerNames<CombatPhase>();
         static readonly string[] Postures = LowerNames<Posture>();
         static readonly string[] Reasons = LowerNames<RoundEndReason>();
         static readonly string[] Controllers = LowerNames<ControllerKind>();
+
+        public static string Of(MatchPhase phase) => At(MatchPhases, (int)phase);
+        public static string Of(CpuPhase phase) => At(CpuPhases, (int)phase);
 
         /// <summary>neutral, startup, active, recovery, hitstun or blockstun.</summary>
         public static string Of(CombatPhase phase) => At(Phases, (int)phase);

@@ -8,6 +8,13 @@ The match is a deterministic simulation on a fixed 60 Hz tick, written as data a
 and compiled with Burst. It runs in its own world, apart from rendering, input devices, audio and menus, which only
 read its state. `Assets/Unwind/SPEC.md` describes the rules and the step order.
 
+## Kerygma
+
+The game uses [Kerygma](https://gitlab.com/taggerkov/kerygma), an IPC protocol through which a game shares its public
+data with other programs on the same machine. Desktop builds share the live match with tools such as stream overlays,
+bots and the Kerux inspector, which then need not read the game's memory. It is currently available for testing only.
+[Telemetry](#telemetry) lists the channels.
+
 ## Links
 
 - **Play WebGL build:** [GitHub Pages](https://taggerkov.github.io/project-unwind/) (tested on Windows: Firefox / Edge)
@@ -22,37 +29,136 @@ read its state. `Assets/Unwind/SPEC.md` describes the rules and the step order.
 5. [Milestone 3: The Playable Core](Blogs/P5_Milestone3.md)
 6. [Showcase and Conclusion](Blogs/P6_Conclusion.md)
 
-## Controls
+## Desktop demo
 
-Six action buttons and 8-directional movement per player, playable on gamepad or keyboard. Direction uses numpad
-notation in character space (6 is always toward the opponent).
+Unpack the complete archive and launch `Unwind.exe` on Windows, `./Unwind.x86_64` on Linux or `Unwind.app` on an Apple Silicon Mac.
+Press **L** or the gamepad **south button** to join, then confirm Play. Join a second device at the
+main menu for local versus. A solo player selects both Redeemers and fights the CPU. Confirm the
+Ruined Cathedral to start. P1 wears ivory and crimson, P2 wears steel and blue.
 
-| Action  | Gamepad    | Keyboard | Notation |
-|---------|------------|----------|----------|
-| Move    | Left Stick | W A S D  | 8 4 2 6  |
-| Light   | A          | U        | L        |
-| Medium  | B          | I        | M        |
-| Heavy   | X          | O        | H        |
-| Unique  | Y          | L        | U        |
-| Guard   | LT         | J        | G        |
-| Ability | RT         | K        | AB       |
+Win two 99-second rounds. Knock out the opponent or finish with more health. Use the pause menu
+to review commands, restart the duel or return to the main menu.
+
+| Action | Keyboard | Xbox layout | Stamina |
+|---|---|---|---|
+| Move, crouch, jump | WASD | Stick or D-pad | Free |
+| Run or backdash | Double tap toward or away | Same | Free |
+| Manual block | Hold away | Hold away | Free |
+| Punch | U | X | 10 |
+| Chain sweep | I | Y | 18 |
+| Heavy strike | O | B | 28 |
+| Shield bash | L | A | 16 |
+| Falling strike | Air U | Air X | 15 |
+| Chain special | Down, down-back, back + U | Same motion + X | 18 per strike |
+| Knee tap (low) | Down + U | Down + X | 9 |
+| Ankle reap (low, knockdown) | Down + I | Down + Y | 24 |
+| Crown breaker (overhead) | Forward + O | Forward + B | 26 |
+| Air shield (overhead) | Air L | Air A | 14 |
+| Plummet (overhead) | Air O | Air B | 23 |
+| Bulwark (Guarded) | Forward + L | Forward + A | 20 |
+| Wide hook (Unguarded) | Forward + L | Forward + A | 22 |
+| Parry into riposte | Back + L | Back + A | 14 |
+| Clinch and throw | K | RT | 18 |
+| Escape a throw | Tap K on capture | Tap RT on capture | Free |
+| Roll back on wake-up | Hold away while down | Same | Free |
+| Rising shield | Hold L while down | Hold A while down | 20 |
+| Change stance | J | LT | Free |
+| Pause or resume | Esc | Start | |
+| Rematch while paused or after victory | R | Y | |
+| Return to menu while paused or after victory | Q | B | |
+
+### Stamina and stance
+
+Start unguarded with 100 stamina. Try a close punch into a sweep, then a heavy strike.
+Connected attacks can cancel into other attacks. There is no universal combo-length limit.
+Each attack costs stamina when started, including misses. A move you cannot afford stays unavailable.
+The three-part chain special has two follow-ups. Repeat its motion after each hit to launch on the third.
+
+Changing stance takes ten ticks. Guarded shortens incoming hitstun by about a quarter, rounded to the
+nearest tick. A nine-tick punch leaves seven ticks of hitstun. Guarded automatically blocks while free to defend, including while walking.
+Horizontal movement is 25% slower. Unguarded requires holding away. In both stances, stand to
+block overheads and crouch to block lows. Attacking and recovering leave you exposed.
+
+Parry catches strikes on ticks 2 through 6 and automatically answers with a flail swing.
+A close throw beats both blocking and parrying. Press throw on capture or in the next seven ticks
+to break the grip. A completed throw or grounded ankle reap knocks the opponent down for 26 ticks.
+Stay neutral for a protected stand-up, hold away to retreat, or hold shield for an attacking
+wake-up. Rising shield costs 20 stamina and becomes vulnerable before its strike.
+
+Guarded recovers 12 stamina per second and Unguarded recovers 24. Attacks and stance changes start
+a 30-tick recovery delay. Once the delay expires, stamina returns in neutral. Hitstop freezes both
+the delay and recovery. Each round resets both fighters to full stamina and Unguarded.
+
+### Fighting the CPU
+
+The CPU watches your stance and remembers blocks within each round. If you stay Guarded, expect
+ankle reaps against standing guard and overheads against crouching guard. At close range it can
+grab either posture. Interrupt its approach with a poke, change height as it winds up, or press
+K / RT as the grab connects to break the throw.
+
+Watch its stamina bar. When it drops below 23, the CPU usually backs off and saves up to 52 before
+attacking again. It can still defend or finish a confirmed chain. Its stance changes, parries,
+throw escapes and attacks use the same commands and costs as yours.
 
 ## Building
 
-Open the project in Unity 7 (7000.0.0b1, URP). Desktop players use the CoreCLR scripting backend. There is no CLI
-build; use the Unity Editor. The simulation's tests are in `Assets/Unwind/Tests/` (Test Runner, EditMode). After cloning, run
-`configure-unity-git.sh` once to set up the git hooks.
+Open `Assets/Scenes/Game.unity` in Unity 7000.0.0b1 with URP, CoreCLR and desktop build support.
+The imported stage and its materials are included. Run the tests through Unity Test Runner.
+The DevBox scripts share a project lock. Close interactive Unity sessions before using them.
 
-Use the Game.unity scene to play the game.
+```sh
+bash tools/test.sh
+bash tools/playtest.sh
+tools/demo.sh windows
+tools/demo.sh linux
+tools/demo.sh macos
+```
+
+The build script uses the host Ubuntu Distrobox, rebuilds Addressables and writes to
+`Builds/Windows`, `Builds/Linux` or `Builds/macOS`. Keep the player data, runtime and native libraries beside the executable.
+The WebGL link above refers to the earlier course version.
+
+### Art sources
+
+The editable stage is in `_Dev/AssetSource/Cathedral/Vespers.blend`. The stage generator
+`nave.py` recreates that file and the FBX, overwriting manual changes to both. The NumPy script
+`paint.py` regenerates tileable surfaces, relief maps and ambient wind. Run generators from
+the repository root. After intentional regeneration, `tools/demo.sh import` replaces the stage
+scene contents except for Common_Spawn and reassigns the materials. Redeemer's modular plate
+is generated on the existing skeleton by `Reliquary` at match load.
 
 ## Telemetry
 
-On desktop builds the game shares its public match state with tools on the same machine through
-[Kerygma](https://gitlab.com/taggerkov/kerygma): the game state, the round, timer and stage, and for each fighter
-the name, health, round wins, position, posture, running move and stun, with an event for every hit, round end and
-match end. A stream overlay or an inspector reads it from the endpoint `io.github.taggerkov.project-unwind`
-without touching the game's memory. Nothing can be written back, and the Web build does not share. The
-channels are declared in `Assets/Unwind/Telemetry/MatchSurface.cs`.
+Desktop builds share read-only match data through [Kerygma](https://gitlab.com/taggerkov/kerygma)
+on the local endpoint `io.github.taggerkov.project-unwind`. Use the host listing for channel IDs and
+encodings. Send an empty request for the latest value of a state channel. A late-joining overlay should
+request the catalogues once, then listen for changes. The Web build does not host an endpoint.
+
+| Channel | Meaning |
+| --- | --- |
+| `game.state` | `mainmenu`, `characterselect` or `combat`. Discard match data on exit. Requests for match values are then declined. |
+| `match.id` | Opaque identifier shared by all rounds. A rematch gets a fresh ID. |
+| `match.phase`, `match.paused` | Phase progresses through `starting`, `fighting`, `intermission` and `over`. Pause is independent and leaves the phase readable. |
+| `match.tick`, `match.timer`, `match.hitstop` | World tick, seconds remaining and freeze ticks left. The simulation runs at 60 Hz. |
+| `match.intermission`, `match.last_winner`, `match.last_reason`, `match.winner` | Between-round flag and persistent results. Winners are 1 or 2, with 0 for undecided. Reasons are `none`, `knockout` or `timeout`. |
+| `p1.moves`, `p2.moves` | JSON object with a `moves` array indexed by `move_id`. Each entry includes id, name, category, role, posture, stance, cost, swap, follow_up and inputs. Alternatives use fighter-relative simulation commands. Automatic states can have empty inputs. |
+| `p1.move_id`, `p1.move`, `p1.move_frame` | Current catalogue index (−1 for none), name and frame. All fighter fields also exist under `p2.`. |
+| `p1.hp`, `p1.hp_max`, `p1.life` | Remaining HP, maximum HP and life fraction from 0 to 1. |
+| `p1.guarded`, `p1.autoblock` | Stance and whether the current move permits automatic blocking. Throws and attack height still matter. |
+| `p1.stamina`, `p1.stamina_max`, `p1.regen_delay` | Stamina in move-cost units, maximum and delay in ticks. |
+| `p1.ai_state`, `p1.ai_saving` | CPU phase (`waiting`, `reposition`, `executemotion`, `cooldown`) and stamina conservation. Human and idle slots report `none` and false. |
+| `p1.ai_guard_habit`, `p1.ai_pressure` | CPU estimates of the opponent's reliance on guard and recent incoming pressure, each 0–180. No inputs or planned actions are shared. |
+
+State normally updates at 30 Hz and the timer at 10 Hz. Hits, blocks and round boundaries publish
+immediately before their events. Non-final rounds reset on the very next simulation tick. Listen for
+`round.end` or read the persistent result fields when polling. The other event channels are
+`combat.hit` and `match.end`. Each contact includes the attacker's `move_id`, `tick`, `round`,
+`counter`, `parry` and `throw`. A counter interrupts an attack during startup.
+
+Choose **Project Unwind** in KerOBS and KerBot. Add `http://127.0.0.1:8765/overlay/active`
+as a transparent 1920 × 1080 OBS Browser Source. KerBot stores results locally under short
+`UNW-` codes. Try **Commands** or use `/live` and `/match` with a configured Discord bot. See [MatchSurface](Assets/Unwind/Telemetry/MatchSurface.cs) for the full
+set of live fields, including position, posture, controller, round wins, stage and stun.
 
 ## Third-Party Code
 
@@ -93,3 +199,6 @@ and its documentation, including its third-party asset and tutorial credits, is 
 ## Author
 
 Taggerkov. The GitHub-username to name to student-number table is included in the WISEflow submission PDF.
+### Redeemer animations
+
+[Blender actions and export instructions](_Dev/AssetSource/Characters/RDR/README.md) cover both stances for every move. The editable file is `Redeemer_Duels.blend`. The presentation layer reads the baked local transforms at 60 Hz. Movement and hit detection remain in the deterministic simulation.

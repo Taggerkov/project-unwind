@@ -24,15 +24,13 @@ namespace Unwind.Content
         /// <summary>66 in the air.</summary>
         public const short AirForwardDash = LightPunch + 7;
 
-        /// <summary>Pose shown where the character has no pose authored yet.</summary>
-        const uint Placeholder = 999;
-
         /// <summary>Builds the move set. The caller owns the blob and disposes of it.</summary>
         public static BlobAssetReference<MoveSetBlob> BuildMoves(Allocator allocator = Allocator.Persistent)
         {
             var set = new MoveSetBuilder();
             DefineCommonMoves(set);
-            DefineMoves(set);
+            DefineWeapons(set, DefineMoves(set));
+            DefineDuel(set);
             return set.Build(allocator);
         }
     }

@@ -29,10 +29,9 @@ namespace Unwind.Presentation
 
         static readonly Quaternion FacingLeft = Quaternion.Euler(0, 180, 0);
 
-        PoseLibrary _poses;
+        DuelActions _actions;
         StepPositions _positions;
         float _depth;
-        uint _shownPose;
         sbyte _shownFacing;
 
         /// <summary>Every pose of the character, the source of its pose boxes too.</summary>
@@ -47,27 +46,25 @@ namespace Unwind.Presentation
         /// <summary>World Z of the fighter, kept from where it was spawned.</summary>
         public float Depth => _depth;
 
-        void Awake()
-        {
-            if (combatantPoseSheet && poseRig) _poses = new PoseLibrary(combatantPoseSheet, poseRig);
-        }
-
         /// <summary>Shows the fighter in the given state at once, with no blend from an earlier position.</summary>
         public void Bind(in Body body, in MoveState move)
         {
             _depth = transform.position.z;
             _positions = new StepPositions { Previous = body.Position, Current = body.Position };
             ShowFacing(body.Facing);
-            ShowPose(move.PoseId);
+            // Retain the imported rig origin when applying baked actions.
+            if (combatantPoseSheet.TryGetPose(0, out var neutral)) poseRig.Bind(neutral.Bones).Apply();
+            _actions = new DuelActions(transform);
+            _actions.Apply(move, false, 0);
             Render(1f);
         }
 
         /// <summary>Takes the state of a new step: its position for blending, its facing and its pose.</summary>
-        public void Capture(in Body body, in MoveState move)
+        public void Capture(in Body body, in MoveState move, bool guarded = false, int stunTicks = 0)
         {
             _positions.Push(body.Position);
             if (body.Facing != _shownFacing) ShowFacing(body.Facing);
-            if (move.PoseId != _shownPose) ShowPose(move.PoseId);
+            _actions.Apply(move, guarded, stunTicks);
         }
 
         /// <summary>Drops the motion of the last step, for a fighter that was put back at its spawn point.</summary>
@@ -89,12 +86,6 @@ namespace Unwind.Presentation
             var scale = visualRoot.transform.localScale;
             scale.z = left ? -Mathf.Abs(scale.z) : Mathf.Abs(scale.z);
             visualRoot.transform.localScale = scale;
-        }
-
-        void ShowPose(uint poseId)
-        {
-            _shownPose = poseId;
-            _poses?.Get(poseId).Apply();
         }
     }
 }

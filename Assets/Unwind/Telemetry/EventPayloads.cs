@@ -9,10 +9,10 @@ namespace Unwind.Telemetry
         readonly KerygmaJson _json = new();
 
         /// <summary>combat.hit for a <see cref="SimEventKind.Hit"/>: the damage dealt and the victim's health after.</summary>
-        public string Hit(in SimEvent e) => HitPayload(e, "hit", e.X, e.B == 1, e.Y);
+        public string Hit(in SimEvent e, in MatchState match) => HitPayload(e, match, "hit", e.X, e.B == 1, e.Y);
 
         /// <summary>combat.hit for a <see cref="SimEventKind.Blocked"/>: no damage, the victim's health unchanged.</summary>
-        public string Blocked(in SimEvent e, float victimHealth) => HitPayload(e, "blocked", 0, false, victimHealth);
+        public string Blocked(in SimEvent e, float victimHealth, in MatchState match) => HitPayload(e, match, "blocked", 0, false, victimHealth);
 
         /// <summary>round.end for a <see cref="SimEventKind.RoundEnded"/>, with both round counts after it.</summary>
         public string RoundEnded(in SimEvent e, in MatchState match) =>
@@ -21,11 +21,17 @@ namespace Unwind.Telemetry
         /// <summary>match.end for a <see cref="SimEventKind.MatchEnded"/>.</summary>
         public string MatchEnded(in SimEvent e) => Result(e.Slot, e.A, e.B).End();
 
-        string HitPayload(in SimEvent e, string result, float damage, bool launcher, float victimHealth) =>
+        string HitPayload(in SimEvent e, in MatchState match, string result, float damage, bool launcher, float victimHealth) =>
             _json.Begin()
                 .Field("attacker", TelemetryText.Player(e.Slot))
                 .Field("victim", TelemetryText.Player(e.Other))
                 .Field("result", result)
+                .Field("tick", match.Tick)
+                .Field("round", match.Round)
+                .Field("move_id", e.AttackMove)
+                .Field("counter", e.Counter)
+                .Field("parry", e.Parry)
+                .Field("throw", e.Throw)
                 .Field("damage", damage)
                 .Field("level", e.A + 1)
                 .Field("launcher", launcher)

@@ -95,6 +95,10 @@ namespace Unwind.Sim.Tests.Integration
             v.Component<Health>();
             v.Component<Body>();
             v.Component<MoveState>();
+            v.Component<Endurance>();
+            v.Component<CpuState>();
+            v.Component<CpuProfile>();
+            v.Buffer<CpuCooldown>();
             v.Component<ActiveHit>();
             v.Component<Stun>();
             v.Component<HitSignals>();

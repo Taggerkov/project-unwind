@@ -230,6 +230,26 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 22cbcefa4a6ce3f2fb4e0d6c2defc874
+    m_Address: Audio/SFX/Redeemer/SFX_MetalLightHit
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: da75b4d864ba99456be4b251fa851753
+    m_Address: Audio/SFX/Redeemer/SFX_MetalShieldBluntHeavyStop
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3979052e403da0b7dac7b14312ee01b8
+    m_Address: Audio/SFX/Redeemer/SFX_MetalShieldBluntLightStop
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f360ec0f37708a260bde1c8946016f2e
+    m_Address: Audio/SFX/Redeemer/SFX_FootstepsHeavy
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 92b8b571c602c3e4a8850bbe82170451
     m_Address: Audio/SFX/Common/SE_BTL_CMN_Swing_Axe_Heavy_L_a.ogg
     m_ReadOnly: 0

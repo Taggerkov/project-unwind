@@ -411,7 +411,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Systems.Combat.Camera.FightingCamera
   <Camera>k__BackingField: {fileID: 3708505063135157658}
   _fightPlaneZ: -5
-  _cameraY: 2.2
+  _cameraY: 3.52
   _minDistance: 4
   _maxDistance: 6.5
   _horizontalPadding: 2.75

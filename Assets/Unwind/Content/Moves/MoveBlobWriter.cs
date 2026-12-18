@@ -12,6 +12,9 @@ namespace Unwind.Content
         {
             builder.AllocateString(ref def.Name, move.Name);
             def.NameHash = MoveNames.Hash(move.Name);
+            def.Role = move.Role;
+            def.Cost = move.Cost;
+            def.Swap = move.Swap;
             def.Category = move.Category;
             def.Commit = move.Commit;
             def.Posture = move.EntryPosture;

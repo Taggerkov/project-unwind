@@ -16,8 +16,8 @@ namespace Unwind.Sim.Tests.Integration
         /// <summary>Startup of 5L and of every rekka hit: two poses of three ticks before the active pose.</summary>
         const int Startup = 6;
 
-        /// <summary>Ticks of a 5L press cycle that gatlings into the next 5L on the first tick after the hitstop.</summary>
-        const string PunchCycle = "5+L 5*11";
+        /// <summary>A full punch cycle with enough rest to replenish the cost.</summary>
+        const string PunchCycle = "5+L 5*63";
 
         RedeemerAssets _assets;
         ScriptedFight _f;
@@ -196,7 +196,7 @@ namespace Unwind.Sim.Tests.Integration
                 _f.Idle(Startup - 1);
                 var hit = _f.Idle(1);
                 p2Health -= 40;
-                _f.Expect(hit, Ev.Hit(0, 1, HitLevel.One, false, 40, p2Health), Ev.Move(1, CommonMove.Hitstun));
+                _f.Expect(hit, Ev.Hit(0, 1, HitLevel.One, false, 40, p2Health), Ev.Sound(0, 0), Ev.Move(1, CommonMove.Hitstun));
                 Assert.AreEqual(25, _f.Get<Stun>(1).TicksLeft);
                 _f.Play("5 2 1 4+L 5");
                 Assert.IsTrue(_f.State.Frozen, "the follow-up is input during the freeze");
@@ -208,7 +208,7 @@ namespace Unwind.Sim.Tests.Integration
             _f.Idle(Startup - 1);
             var launch = _f.Idle(1);
             p2Health -= 40;
-            _f.Expect(launch, Ev.Hit(0, 1, HitLevel.Five, true, 40, p2Health), Ev.Move(1, CommonMove.Hitstun));
+            _f.Expect(launch, Ev.Hit(0, 1, HitLevel.Five, true, 40, p2Health), Ev.Sound(0, 0), Ev.Move(1, CommonMove.Hitstun));
             Assert.AreEqual(20, _f.State.HitstopTicks);
             Assert.AreEqual(new float2(2, 7), Body(1).FreeVelocity);
             Assert.AreEqual(1, Body(1).UngroundTicks);
@@ -293,7 +293,7 @@ namespace Unwind.Sim.Tests.Integration
             Assert.AreEqual((int)CommonMove.Stand, Move(0).MoveId);
         }
 
-        /// <summary>5L chained by gatling until player two is out of health; the round ends in the step of the last hit.</summary>
+        /// <summary>5L with stamina recovery until player two is out of health; the round ends in the step of the last hit.</summary>
         void KnockOut(float p2Health, int winnerRounds, bool decidesMatch)
         {
             _f.Play("6*60");

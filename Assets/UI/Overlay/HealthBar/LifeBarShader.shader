@@ -10,8 +10,6 @@ Shader "Custom/LifeBarShader"
         _DepletingColor("Depleting Color", Color) = (0.8, 0.1, 0.1, 1) // Red
         _DepletedColor("Depleted Color", Color) = (0, 0, 0, 0) // Transparent
 
-        _PatternTexture("Scrolling Pattern", 2D) = "white" {}
-        _ScrollSpeed("Scroll Speed", Float) = 1.0
 
         _Health("Current Health", Range(0.0, 1.0)) = 0.5
         _HealthCatchup("Catchup Health", Range(0.0, 1.0)) = 0.7
@@ -31,6 +29,8 @@ Shader "Custom/LifeBarShader"
             // Standard transparent blending
             Blend SrcAlpha OneMinusSrcAlpha
             ZWrite Off
+            Cull Off
+            ZTest [unity_GUIZTestMode]
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -54,17 +54,12 @@ Shader "Custom/LifeBarShader"
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
 
-            // Declare our scrolling pattern
-            TEXTURE2D(_PatternTexture);
-            SAMPLER(sampler_PatternTexture);
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _FilledColor;
                 half4 _DepletingColor;
                 half4 _DepletedColor;
 
-                float4 _PatternTexture_ST;
-                float _ScrollSpeed;
 
                 float _Health;
                 float _HealthCatchup;
@@ -89,20 +84,18 @@ Shader "Custom/LifeBarShader"
                 half maskDepleting = maskCatchup - maskFilled;
                 half maskDepleted = 1.0 - maskCatchup;
 
-                // 3. Scroll the pattern texture
-                float2 patternUv = TRANSFORM_TEX(IN.uv.yx, _PatternTexture);
-                patternUv.y += _Time.y * _ScrollSpeed;
-                half4 patternColor = SAMPLE_TEXTURE2D(_PatternTexture, sampler_PatternTexture, patternUv);
 
-                // 4. Combine the health colors
+                // 3. Combine the health colors
                 half4 finalColor = (_FilledColor * maskFilled) +
                     (_DepletingColor * maskDepleting) +
                     (_DepletedColor * maskDepleted);
 
-                // 5. Apply the scrolling pattern
-                finalColor *= patternColor;
+                // Light the upper bevel and divide the bar into quarters.
+                finalColor.rgb *= lerp(0.55, 1.24, IN.uv.y);
+                finalColor.rgb += maskFilled * 0.26 * step(0.88, IN.uv.y);
+                finalColor.rgb *= 1.0 - 0.24 * step(0.977, frac(IN.uv.x * 4.0));
 
-                // 6. Clip the final result using the Image sprite's alpha channel
+                // Clip the final result using the Image sprite's alpha channel
                 finalColor.a *= shapeMask.a;
 
                 return finalColor;

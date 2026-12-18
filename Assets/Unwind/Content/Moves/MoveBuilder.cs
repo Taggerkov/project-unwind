@@ -10,6 +10,24 @@ namespace Unwind.Content
     /// </summary>
     public sealed partial class MoveBuilder
     {
+        internal DuelRole Role;
+        public MoveBuilder As(DuelRole role)
+        {
+            Role = role;
+            return this;
+        }
+
+        internal byte Cost;
+        internal bool Swap;
+
+        /// <summary>Stamina spent and stance change on accepted entry.</summary>
+        public MoveBuilder Effort(byte cost, bool swap = false)
+        {
+            Cost = cost;
+            Swap = swap;
+            return this;
+        }
+
         internal readonly short Id;
         internal readonly string Name;
         internal MoveCategory Category;

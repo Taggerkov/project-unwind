@@ -2,6 +2,12 @@ using Unity.Entities;
 
 namespace Unwind.Sim
 {
+    public enum DuelRole : byte
+    {
+        Standard, Low, Trip, Overhead, GuardPress, OpenHook, Parry, Riposte, Grab, Break,
+        Down, Rise, Retreat, RisingStrike, Caught, Toss
+    }
+
     /// <summary>One condition of an input entry: a motion, and the buttons pressed with it (None for the motion alone).</summary>
     public struct InputCondition
     {
@@ -31,6 +37,9 @@ namespace Unwind.Sim
         public BlobString Name;
         /// <summary><see cref="MoveNames.Hash"/> of the name.</summary>
         public uint NameHash;
+        public DuelRole Role;
+        public byte Cost;
+        public bool Swap;
         /// <summary>Cancel ladder category.</summary>
         public MoveCategory Category;
         /// <summary>Neutral or active commit.</summary>
@@ -63,6 +72,15 @@ namespace Unwind.Sim
     {
         /// <summary>Moves by id.</summary>
         public BlobArray<MoveDef> Moves;
+
+        public DuelRole RoleOf(int id) => (uint)id < (uint)Moves.Length ? Moves[id].Role : DuelRole.Standard;
+
+        public short FindRole(DuelRole role)
+        {
+            for (short i = 0; i < Moves.Length; i++)
+                if (Moves[i].Role == role) return i;
+            return -1;
+        }
 
         /// <summary>Id of the move with this name hash, or -1.</summary>
         public int IndexOf(uint nameHash)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Unwind.Data;
@@ -46,6 +47,9 @@ namespace Unwind.UI
             _firstStage = Hierarchy.Require<Button>(_stageLayout.transform, "StageSelectionButton");
             _combatants = _combatantGrid.GetComponentsInChildren<CombatantSelectionButtonBinder>(true);
             _stages = _stageLayout.GetComponentsInChildren<StageSelectionButtonBinder>(true);
+            var choices = new HashSet<ScriptableObject>();
+            foreach (var button in _combatants) button.gameObject.SetActive(button.Data && choices.Add(button.Data));
+            foreach (var button in _stages) button.gameObject.SetActive(button.Data && choices.Add(button.Data));
             _title = Hierarchy.Optional<Text>(root, "Title");
             _player0Status = Hierarchy.Optional<Text>(root, "P0StatusLabel");
             _player1Status = Hierarchy.Optional<Text>(root, "P1StatusLabel");

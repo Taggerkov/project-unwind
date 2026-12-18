@@ -1,6 +1,7 @@
 using Cysharp.Threading.Tasks;
 using Unwind.Presentation;
 using Unwind.Sim;
+using Unwind.Telemetry;
 
 namespace Unwind.App
 {
@@ -14,13 +15,16 @@ namespace Unwind.App
         readonly CleanupStack _cleanup;
 
         /// <summary>A session over loaded resources; <paramref name="cleanup"/> releases all of them.</summary>
-        public CombatSession(SimWorld sim, SlotControllers controllers, CombatPresenter presenter, CleanupStack cleanup)
+        public CombatSession(SimWorld sim, SlotControllers controllers, CombatPresenter presenter, CleanupStack cleanup, MatchInfo info)
         {
             Sim = sim;
+            Info = info;
             Controllers = controllers;
             _presenter = presenter;
             _cleanup = cleanup;
         }
+
+        internal MatchInfo Info { get; }
 
         /// <summary>The simulation.</summary>
         public SimWorld Sim { get; }

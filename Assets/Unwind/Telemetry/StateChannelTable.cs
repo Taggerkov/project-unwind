@@ -37,6 +37,12 @@ namespace Unwind.Telemetry
             public override void Publish(KerygmaHost host, in MatchSnapshot snapshot) => host.Publish(Channel, Read(snapshot));
         }
 
+        sealed class BoolRow : Row
+        {
+            public SnapshotRead<bool> Read;
+            public override void Publish(KerygmaHost host, in MatchSnapshot snapshot) => host.Publish(Channel, Read(snapshot));
+        }
+
         sealed class TextRow : Row
         {
             public SnapshotRead<string> Read;
@@ -56,6 +62,12 @@ namespace Unwind.Telemetry
         /// <summary>Declares an integer match channel in <paramref name="format"/> (u32 or i32).</summary>
         public StateChannelTable Integer(string key, string format, string description, SnapshotRead<long> read) =>
             Add(new IntegerRow { Read = read }, key, format, description, 1);
+
+        public StateChannelTable Flag(string key, string description, SnapshotRead<bool> read) =>
+            Add(new BoolRow { Read = read }, key, KerygmaFormat.Bool, description, 1);
+
+        public StateChannelTable FighterFlag(string key, string description, FighterRead<bool> read) =>
+            PerFighter(key, (prefixed, slot) => Flag(prefixed, description, (in MatchSnapshot s) => read(s.Fighter(slot))));
 
         /// <summary>Declares a <see cref="KerygmaFormat.Utf8"/> match channel.</summary>
         public StateChannelTable Text(string key, string description, SnapshotRead<string> read) =>

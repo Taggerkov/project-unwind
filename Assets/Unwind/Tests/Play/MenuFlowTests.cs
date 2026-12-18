@@ -30,12 +30,10 @@ namespace Unwind.Tests
             yield return Wait.Until(() => Game.CharacterSelectShown, ScreenSeconds, "character select");
 
             var first = Button("CombatantSelectionButton");
-            var second = Button("CombatantSelectionButton (1)");
+
             yield return Wait.Until(() => Selected(player) == first, ScreenSeconds, "the cursor on the first character");
             yield return Tap(keyboard.dKey);
-            yield return Wait.Until(() => Selected(player) == second, ScreenSeconds, "the cursor to move right");
-            yield return Tap(keyboard.aKey);
-            yield return Wait.Until(() => Selected(player) == first, ScreenSeconds, "the cursor to move back");
+            Assert.That(Selected(player), Is.SameAs(first), "unfinished fighters cannot be selected");
 
             yield return Tap(keyboard.lKey);
             yield return Tap(keyboard.lKey);

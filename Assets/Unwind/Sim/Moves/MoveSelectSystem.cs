@@ -23,8 +23,23 @@ namespace Unwind.Sim
                 var a = MoveFighters.LoadActor(em, fighter);
                 var env = MoveFighters.LoadEnv(em, fighter, a.Body.Facing);
                 ref var set = ref MoveFighters.Set(em, fighter);
-                var choice = CancelRules.Choose(ref set, a.State, EntryGate.Of(a.State, env.Stats), env.Input);
-                if (!choice.Found) continue;
+                var stamina = em.GetComponentData<Endurance>(fighter);
+                stamina.Recover(a.State.Phase);
+                var gate = EntryGate.Of(a.State, env.Stats);
+                gate.Guarded = stamina.Guarded;
+                gate.Stamina = stamina.Reserve / 60;
+                var choice = CancelRules.Choose(ref set, a.State, gate, env.Input);
+                if (a.State.MoveId < 0 && set.RoleOf(a.State.LastMoveId) == DuelRole.Down)
+                {
+                    var wake = Directions.IsBack(env.Input.Current.Direction) ? DuelRole.Retreat : DuelRole.Rise;
+                    var strike = set.FindRole(DuelRole.RisingStrike);
+                    if ((env.Input.Current.Held & Buttons.Unique) != 0 && gate.Stamina >= set.Moves[strike].Cost)
+                        wake = DuelRole.RisingStrike;
+                    choice = MoveChoice.Forced(set.FindRole(wake));
+                }
+                var accepted = choice.Found && stamina.TryStart(set.Moves[choice.MoveId].Cost, set.Moves[choice.MoveId].Swap);
+                em.SetComponentData(fighter, stamina);
+                if (!accepted) continue;
                 MoveLifecycle.Start(ref a, ref set, choice, env);
                 MoveFighters.StoreActor(em, fighter, a);
                 MoveFighters.Started(em, fighter, choice.MoveId, events);

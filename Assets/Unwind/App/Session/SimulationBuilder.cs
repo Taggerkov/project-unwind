@@ -27,15 +27,24 @@ namespace Unwind.App
             LoadedEncounter loaded, CharacterRegistry characters, PlayerRegistry players, CleanupStack cleanup)
         {
             var content = new[] { characters.Get(loaded.DataP1.combatantCode), characters.Get(loaded.DataP2.combatantCode) };
-            var poses = new[] { BakePoses(loaded, 0, cleanup), BakePoses(loaded, 1, cleanup) };
-            var moves = new[] { Own(content[0].BuildMoves(Allocator.Persistent), cleanup), Own(content[1].BuildMoves(Allocator.Persistent), cleanup) };
+            BlobAssetReference<ContactSheet> contacts = default;
+            // Move definitions are immutable. Mirror fighters share one allocation and one cleanup.
+            var first = Own(content[0].BuildMoves(Allocator.Persistent), cleanup);
+            var second = loaded.DataP1.combatantCode == loaded.DataP2.combatantCode
+                ? first : Own(content[1].BuildMoves(Allocator.Persistent), cleanup);
+            var moves = new[] { first, second };
 
             var sim = new SimWorld(MatchRules.DefaultConfig(Stage(loaded.Spawns), Seed()), content[0].Stats, content[1].Stats);
             cleanup.Push(sim.Dispose);
             SimPipeline.AddAll(sim);
             for (var slot = 0; slot < 2; slot++)
             {
-                sim.Set(sim.Fighter(slot), new PoseBoxes { Value = poses[slot] });
+                if (loaded.Data(slot).combatantCode == "Combatant_Redeemer")
+                {
+                    if (!contacts.IsCreated) contacts = Own(ContactLoader.Load(moves[slot].Value.Moves.Length), cleanup);
+                    sim.Entities.AddComponentData(sim.Fighter(slot), new FrameContacts { Value = contacts });
+                }
+                else sim.Set(sim.Fighter(slot), new PoseBoxes { Value = BakePoses(loaded, slot, cleanup) });
                 MoveSetup.Attach(sim, slot, moves[slot]);
             }
 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RedeemerSelectionDataSO
   m_EditorClassIdentifier: Assembly-CSharp::Systems.Combat.Combatant.Data.CombatantSelectionDataSO
   combatantDisplayName: Redeemer
-  combatantThumbnail: {fileID: 21300000, guid: 8dd9850d6be1c4a4d895c0d3575fcdad, type: 3}
+  combatantThumbnail: {fileID: 21300000, guid: b9ec1baa6635415f82bd0903d5b588ff, type: 3}
   combatantDataReference:
     m_AssetGUID: 1a1779c4626dd0345a58da7d56186180
     m_SubObjectName: 

@@ -40,10 +40,29 @@ namespace Unwind.Sim
         /// <summary>Stats, pending stun and the input history seen with the fighter's current facing.</summary>
         public static MoveEnv LoadEnv(EntityManager em, Entity fighter, sbyte facing) => new MoveEnv
         {
-            Stats = em.GetComponentData<CharacterStats>(fighter),
+            Stats = MovementStats(em.GetComponentData<CharacterStats>(fighter), em.GetComponentData<Endurance>(fighter).Guarded),
             Stun = em.GetComponentData<Stun>(fighter),
             Input = new InputView(em.GetBuffer<InputSample>(fighter, true).AsNativeArray(), em.GetComponentData<InputCursor>(fighter), facing),
         };
+
+        // Scale the movement commands only. Knockback, gravity and vertical jump stay unchanged.
+        static CharacterStats MovementStats(CharacterStats stats, bool guarded)
+        {
+            if (!guarded) return stats;
+            const float pace = .75f;
+            // The drive target loses one fixed friction step before displacement.
+            var friction = (1 - pace) * stats.GroundFriction * MatchConfig.TickSeconds;
+            stats.ForwardWalkSpeed = stats.ForwardWalkSpeed * pace + friction;
+            stats.BackWalkSpeed = stats.BackWalkSpeed * pace + friction;
+            stats.ForwardDashInitialSpeed = stats.ForwardDashInitialSpeed * pace + friction;
+            stats.ForwardDashSpeed = stats.ForwardDashSpeed * pace + friction;
+            stats.BackDashSpeed *= pace;
+            stats.AirForwardDashSpeed *= pace;
+            stats.AirBackDashSpeed *= pace;
+            stats.ForwardJumpDistance *= pace;
+            stats.BackJumpDistance *= pace;
+            return stats;
+        }
 
         /// <summary>The fighter's move set.</summary>
         public static ref MoveSetBlob Set(EntityManager em, Entity fighter) => ref em.GetComponentData<MoveSet>(fighter).Value.Value;

@@ -1,1 +1,3 @@
-// Assembly marker; keeps the assembly present while it has no other source.
+using System.Runtime.CompilerServices;
+
+[assembly: InternalsVisibleTo("Unwind.Tests")]

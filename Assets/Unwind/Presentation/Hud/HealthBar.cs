@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace Unwind.Presentation
 {
     /// <summary>
-    /// A two-layer health bar: a green bar at the current health and a red bar that, once the fighter
+    /// A two-layer health bar: a bar at the current health and a gold bar that, once the fighter
     /// leaves hitstun, waits a moment and then drains to meet it. A new hit stops the drain. Each bar
     /// owns a copy of the material so bars animate independently.
     /// </summary>
@@ -16,10 +16,10 @@ namespace Unwind.Presentation
         [SerializeField] private Image image;
 
         [Header("Catch-up")]
-        [Tooltip("Unscaled seconds after hitstun ends before the red bar moves.")]
+        [Tooltip("Unscaled seconds after hitstun ends before the gold bar moves.")]
         [SerializeField] private float _catchupDelay = 0.8f;
 
-        [Tooltip("Speed of the red bar, in bar fractions per unscaled second.")]
+        [Tooltip("Speed of the gold bar, in bar fractions per unscaled second.")]
         [SerializeField] private float _catchupSpeed = 0.25f;
 
         static readonly int HealthId = Shader.PropertyToID("_Health");
@@ -40,6 +40,19 @@ namespace Unwind.Presentation
             image.material = _material;
             WriteHealth();
             WriteCatchup();
+        }
+
+        internal void Layout(RectTransform root, bool right)
+        {
+            CombatHud.Position(image.rectTransform, root, right ? 1430 : 490, 80, 700, 32);
+            image.enabled = true;
+            image.sprite = null;
+            image.type = Image.Type.Simple;
+            image.color = Color.white;
+            if (right) image.rectTransform.localScale = new Vector3(-1,1,1);
+            _material.SetColor("_FilledColor", right ? new Color32(64,159,230,255) : new Color32(234,62,82,255));
+            _material.SetColor("_DepletingColor", DuelGraphic.Gold);
+            _material.SetColor("_DepletedColor", new Color32(43,30,44,255));
         }
 
         void OnDestroy()

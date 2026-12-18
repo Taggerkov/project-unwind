@@ -36,5 +36,8 @@ namespace Unwind.Sim
         public int B;
         public float X;
         public float Y;
+        // Captured at contact, before a reaction can replace either move.
+        public int AttackMove;
+        public bool Counter, Parry, Throw;
     }
 }

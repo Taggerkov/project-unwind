@@ -29,12 +29,20 @@ namespace Unwind.Sim
             {
                 var combatant = em.GetComponentData<Combatant>(fighter);
                 if (combatant.Controller != ControllerKind.Cpu) continue;
-                var seen = CpuObservation.Of(match,
-                    em.GetComponentData<Body>(fighter), em.GetComponentData<MoveState>(fighter),
-                    em.GetComponentData<Body>(combatant.Opponent), em.GetComponentData<MoveState>(combatant.Opponent));
+                var body = em.GetComponentData<Body>(fighter);
+                var other = em.GetComponentData<Body>(combatant.Opponent);
+                var move = em.GetComponentData<MoveState>(fighter);
+                var rival = em.GetComponentData<MoveState>(combatant.Opponent);
+                var seen = CpuObservation.Of(match, body, move, other, rival);
                 var cpu = em.GetComponentData<CpuState>(fighter);
-                var command = CpuBrain.Step(ref cpu, em.GetBuffer<CpuCooldown>(fighter).AsNativeArray(), seen,
-                    ref em.GetComponentData<CpuProfile>(fighter).Value.Value, ref match.Rng);
+                ref var profile = ref em.GetComponentData<CpuProfile>(fighter).Value.Value;
+                var timers = em.GetBuffer<CpuCooldown>(fighter).AsNativeArray();
+                var command = profile.Personality.Adaptive && em.HasComponent<MoveSet>(fighter)
+                    ? CpuDuel.Step(ref cpu, timers, seen, ref profile, ref match.Rng,
+                        ref MoveFighters.Set(em, fighter), move, rival, body, other,
+                        em.GetComponentData<Endurance>(fighter), em.GetComponentData<Endurance>(combatant.Opponent),
+                        em.GetComponentData<HitSignals>(fighter), match.HitstopTicks > 0)
+                    : CpuBrain.Step(ref cpu, timers, seen, ref profile, ref match.Rng);
                 em.SetComponentData(fighter, cpu);
                 em.SetComponentData(fighter, command);
             }
